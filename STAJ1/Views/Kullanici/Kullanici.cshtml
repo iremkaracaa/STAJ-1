@@ -1,0 +1,223 @@
+﻿
+
+@model IEnumerable<STAJ1.Models.Kullanicilar>
+
+@{
+    ViewData["Title"] = "Kullanıcı İşlemleri";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-xxl flex-grow-1 container-p-y">
+
+    <!-- 🔍 Filtre Alanı -->
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-header">
+            <h5 class="mb-0 fw-bold">Filtre</h5>
+        </div>
+        <div class="card-body">
+            <form method="get" asp-action="Kullanici">
+                <div class="row g-3">
+                    <div class="col-md-5">
+                        <label class="form-label">Kullanıcı Adı</label>
+                        <input type="text" name="kullaniciAdi" value="@ViewData["KullaniciAdi"]" class="form-control" placeholder="Kullanıcı adı" />
+                    </div>
+                    <div class="col-md-5">
+                        <label class="form-label">E-mail</label>
+                        <input type="text" name="email" value="@ViewData["Email"]" class="form-control" placeholder="E-mail" />
+                    </div>
+                    <div class="col-md-2 d-flex align-items-end">
+                        <button type="submit" class="btn btn-primary w-100">Filtrele</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 📋 Kullanıcı Listesi -->
+    <div class="card shadow-sm border-0">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0 fw-bold">Kullanıcı Listesi</h5>
+            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createModal">Yeni Kullanıcı Ekle</button>
+        </div>
+
+        <div class="card-body">
+            <table class="table table-striped align-middle">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Kullanıcı Adı</th>
+                        <th>E-mail</th>
+                        <th>Şifre</th>
+                        <th>Düzenle</th>
+                        <th>Sil</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null && Model.Any())
+                    {
+                        foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>@item.Id</td>
+                                <td>@item.KullaniciAdi</td>
+                                <td>@item.Email</td>
+                                <td>********</td>
+                                <td>
+                                    <button class="btn btn-warning btn-sm text-white" onclick="editKullanici(@item.Id)">
+                                        <i class="fa fa-edit"></i>
+                                    </button>
+                                </td>
+                                <td>
+                                    <form asp-action="Delete" asp-route-id="@item.Id" method="post" onsubmit="return confirm('Silmek istediğine emin misin?');">
+                                        <button type="submit" class="btn btn-danger btn-sm">
+                                            <i class="fa fa-trash"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center text-muted">Kayıt bulunamadı.</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+
+<!-- 🟢 Yeni Kullanıcı Ekle Modal -->
+<div class="modal fade" id="createModal" tabindex="-1" aria-labelledby="createModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form id="createForm">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title" id="createModalLabel">Yeni Kullanıcı Ekle</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Kullanıcı Adı</label>
+                        <input type="text" name="KullaniciAdi" class="form-control" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">E-posta</label>
+                        <input type="email" name="Email" class="form-control" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Şifre</label>
+                        <input type="password" name="Sifre" class="form-control" required />
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Kapat</button>
+                    <button type="submit" class="btn btn-success">Kaydet</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- 🟠 Düzenleme Modal -->
+<div class="modal fade" id="editModal" tabindex="-1" aria-labelledby="editModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form id="editForm">
+                <div class="modal-header bg-warning text-white">
+                    <h5 class="modal-title" id="editModalLabel">Kullanıcı Düzenle</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="editId" name="Id" />
+                    <div class="mb-3">
+                        <label class="form-label">Kullanıcı Adı</label>
+                        <input type="text" id="editKullaniciAdi" name="KullaniciAdi" class="form-control" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">E-posta</label>
+                        <input type="email" id="editEmail" name="Email" class="form-control" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Şifre</label>
+                        <input type="password" id="editSifre" name="Sifre" class="form-control" required />
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Kapat</button>
+                    <button type="submit" class="btn btn-warning text-white">Güncelle</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+
+@section Scripts {
+    <script>
+        // 🔹 Yeni Kullanıcı Ekle
+        $('#createForm').submit(function (e) {
+            e.preventDefault();
+
+            $.ajax({
+                url: '/Kullanici/Create',
+                type: 'POST',
+                data: $(this).serialize(),
+                success: function (result) {
+                    if (result.success) {
+                        $('#createModal').modal('hide');
+                        location.reload();
+                    } else {
+                        alert('Kayıt başarısız.');
+                    }
+                },
+                error: function () {
+                    alert('Bir hata oluştu.');
+                }
+            });
+        });
+
+        // 🔸 Kullanıcıyı modalda düzenleme
+        function editKullanici(id) {
+            $.ajax({
+                url: '/Kullanici/Details/' + id,
+                type: 'GET',
+                success: function (data) {
+                    $('#editId').val(data.id);
+                    $('#editKullaniciAdi').val(data.kullaniciAdi);
+                    $('#editEmail').val(data.email);
+                    $('#editSifre').val(data.sifre);
+                    $('#editModal').modal('show');
+                },
+                error: function () {
+                    alert('Veri alınamadı.');
+                }
+            });
+        }
+
+        // 🔸 Güncelleme gönder
+        $('#editForm').submit(function (e) {
+            e.preventDefault();
+
+            $.ajax({
+                url: '/Kullanici/EditModal',
+                type: 'POST',
+                data: $(this).serialize(),
+                success: function (result) {
+                    if (result.success) {
+                        $('#editModal').modal('hide');
+                        location.reload();
+                    } else {
+                        alert('Güncelleme başarısız.');
+                    }
+                },
+                error: function () {
+                    alert('Bir hata oluştu.');
+                }
+            });
+        });
+    </script>
+}

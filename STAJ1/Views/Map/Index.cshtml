@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=Edge">
+    <meta name="viewport" content="initial-scale=1.0, user-scalable=no, width=device-width">
+
+    <!-- BOOTSTRAP -->
+    <link rel="stylesheet" href="/assets/css/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="/assets/css/css/bootstrap-grid.min.css" />
+    <link rel="stylesheet" href="/assets/css/css/bootstrap-reboot.min.css" />
+    <link rel="stylesheet" href="/assets/css/css/bootstrap-utilities.min.css" />
+
+    <!-- OPENLAYERS -->
+    <link rel="stylesheet" href="/assets/css/ol.css" />
+    <script src="/assets/js/ol.js"></script>
+
+    <!-- JQUERY -->
+    <script src="/assets/js/jquery-3.5.1.min.js"></script>
+
+    <!-- BOOTSTRAP JS -->
+    <script src="/assets/js/bootstrap.bundle.min.js"></script>
+
+
+    <!-- OL-EXT ve GOOGLE (sende js klasörü altındalar) -->
+    <script src="/assets/js/ol-ext.js"></script>
+    <script src="/assets/js/google.js"></script>
+
+    <!-- MAP CSS -->
+    <link rel="stylesheet" href="/assets/css/map.css" />
+
+    <title>Accessible Map</title>
+
+
+    <style>
+        table {
+            font-family: arial, sans-serif;
+            border-collapse: collapse;
+            width: 100%;
+        }
+
+        td, th {
+            border: 1px solid #dddddd;
+            text-align: left;
+            padding: 8px;
+        }
+
+        tr:nth-child(even) {
+            background-color: #dddddd;
+        }
+
+        .button {
+            background-color: #4CAF50; /* Green */
+            border: none;
+            color: white;
+            padding: 15px 32px;
+            text-align: center;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 16px;
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+
+
+
+    <div id="app_viewport">
+        <div id="app_header">
+            <div id="app_header_title"></div>
+            <ul id="app_header_navigation">
+            </ul>
+        </div>
+        <div id="map_container">
+            <div id="map" class="map" tabindex="0">
+            </div>
+            <div id="map_item_list">
+
+
+
+
+
+
+                <table>
+                    <tr>
+                        <th>Base Layers</th>
+
+                    </tr>
+                    <tr>
+                        <td>
+                            <select id="layer-select">
+                                <option value="Aerial">Aerial</option>
+                                <option value="AerialWithLabelsOnDemand" selected>Aerial with labels</option>
+                                <option value="RoadOnDemand">Road</option>
+                                <option value="CanvasDark">Road dark</option>
+
+                                <option value="OSM">OSM</option>
+
+                                <option value="GoogleRoad">Google Road</option>
+                                <option value="GoogleSatellite">Google Satellite</option>
+                                <option value="GoogleHybrid">Google Hybrid</option>
+                                <option value="GoogleTerrain">Google Terrain</option>
+                                <option value="GoogleOnlyRoad">Google Only Road</option>
+
+
+
+                            </select>
+
+                        </td>
+
+                        <td><input id="Button1" type="button" value="JSON Export" class="btn-primary" /></td>
+
+
+                    </tr>
+
+                    <tr>
+                        <th>Address</th>
+
+                    </tr>
+                    <tr>
+                        <td>
+                            <input id="txtAddress" type="text" />
+
+                        </td>
+
+                        <td><input id="btnSearch" type="button" value="Search" class="btn-primary" /></td>
+
+
+                    </tr>
+
+
+                    <tr>
+                        <th>Map Zoom</th>
+
+                    </tr>
+                    <tr>
+                        <td>
+                            Shift + Mause (Left Click)
+                        </td>
+
+
+                    </tr>
+
+                    <tr>
+                        <th>Map Rotate</th>
+
+                    </tr>
+                    <tr>
+                        <td>
+                            Shift+ Ctrl + Mause (Left Click)
+
+                        </td>
+                    </tr>
+
+
+                </table>
+
+                <div class="options">
+                    <h2>Options:</h2>
+                    <ul>
+                        <li>
+                            <input id="style" type="checkbox" onchange="setHandleStyle()"><label for="style"> styles transform handles (using fontawesome)</label>
+                        </li>
+                        <li>
+                            <input id="scale" type="checkbox" onchange="setPropertie(this.id);" checked="checked"><label for="scale"> enable scale</label>
+                        </li>
+                        <li>
+                            <input id="stretch" type="checkbox" onchange="setPropertie(this.id);" checked="checked"><label for="stretch"> enable stretch</label>
+                        </li>
+                        <li>
+                            <input id="rotate" type="checkbox" onchange="setPropertie(this.id);" checked="checked"><label for="rotate"> enable rotate</label>
+                        </li>
+                        <li>
+                            <input id="translate" type="checkbox" onchange="setPropertie(this.id);" checked="checked"><label for="translate"> enable translate</label>
+                        </li>
+                        <li>
+                            <input id="translateFeature" type="checkbox" onchange="setPropertie(this.id);"><label for="translateFeature"> translate when click on feature</label>
+                        </li>
+                        <li>
+                            <input id="keepAspectRatio" type="checkbox" onchange="setAspectRatio(this.id);"><label for="keepAspectRatio"> force keepAspectRatio (default use <i>Shift</i>)</label>
+                        </li>
+                        <li>
+                            <input id="enableRotatedTransform" type="checkbox" onchange="setPropertie(this.id);"><label for="enableRotatedTransform"> force matching the map rotation</label>
+                        </li>
+                        <li>
+                            SetRotateCenter:
+                            <button onclick="firstPoint=false; interaction.setCenter()">objects</button>
+                            <button onclick="firstPoint=false; interaction.setCenter(map.getView().getCenter())">view center</button>
+                            <button onclick="firstPoint=true;">first point</button>
+                        </li>
+                        <li>
+                            <hr>
+                            Use <i>Shift</i> to add object to tranform
+                            <hr>
+                            Use <i>Shift</i> key to preserve proportions when scaling (see keepAspectRatio).
+                            <br>
+                            Use <i>Ctrl</i> key to modify the center when scaling.
+                        </li>
+                    </ul>
+                    <div style="background:white; padding:0 0.45em;"><span id="info"></span>&nbsp;</div>
+                </div>
+            </div>
+        </div>
+        <div id="app_footer"></div>
+    </div>
+    <!-- Feature Modal -->
+    <div class="modal fade" id="featureModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+
+                <div class="modal-header">
+                    <h5 class="modal-title">Yeni Konum Kaydet</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body">
+
+                    <input type="hidden" id="featureId">
+
+                    <div class="mb-3">
+                        <label class="form-label">Adı</label>
+                        <input type="text" id="featureName" class="form-control">
+                    </div>
+
+                    <input type="hidden" id="featureType">
+                    <input type="hidden" id="featureCoords">
+
+                </div>
+
+                <div class="modal-footer">
+
+                    <!-- SİL BUTONU (varsayılan gizli, JS tarafı görünür yapıyor) -->
+                    <button id="deleteFeatureBtn"
+                            class="btn btn-danger"
+                            style="display:none;">
+                        Sil
+                    </button>
+
+                    <!-- KAYDET / GÜNCELLE -->
+                    <button id="saveFeatureBtn"
+                            class="btn btn-primary">
+                        Kaydet
+                    </button>
+
+                    <button class="btn btn-secondary" data-bs-dismiss="modal">Kapat</button>
+
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+
+    <style>
+        .modal {
+            z-index: 99999 !important;
+        }
+
+        .modal-backdrop {
+            z-index: 99990 !important;
+        }
+    </style>
+
+
+    <style>
+        .modal {
+            z-index: 99999 !important;
+        }
+
+        .modal-backdrop {
+            z-index: 99990 !important;
+        }
+    </style>
+
+    <script src="/assets/js/map.js"></script>
+
+    <!--
+    <script src="/assets/js/common2.js"></script>
+    <script src="/assets/js/accessible.js"></script>
+    -->
+
+
+
+</body>
+</html>

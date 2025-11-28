@@ -1,0 +1,86 @@
+﻿@model STAJ1.Models.GirisViewModel
+@{
+    ViewData["Title"] = "Giriş Yap";
+    ViewData["HideMenu"] = true; // Menü gizleme sinyali
+}
+<div class="container d-flex justify-content-center align-items-center" style="height:100vh; background-color:#F5F5F9;">
+    <div class="card glow-card p-4 text-center">
+
+        <div class="mb-3">
+            <img src="~/assets/img/favicon/gsb.logo.png"
+                 alt="Logo"
+                 style="width:150px; height:auto; display:block; margin:0 auto;" />
+        </div>
+
+        <h3>Hoş Geldiniz!</h3>
+        <p>Lütfen hesabınıza giriş yapın!</p>
+   
+
+
+        <form asp-action="Giris" method="post">
+            <div class="mb-3">
+                <label asp-for="KullaniciAdi" class="form-label d-block text-start">E-posta veya Kullanıcı Adı</label>
+                <input asp-for="KullaniciAdi" class="form-control" placeholder="E-posta veya kullanıcı adınızı girin" required />
+            </div>
+
+
+
+            <div class="mb-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <label class="form-label">Şifre</label>
+                    <a href="#" class="text-muted" style="font-size: 0.9em;">Şifremi unuttum?</a>
+                </div>
+                <input asp-for="Sifre" class="form-control" type="password" placeholder="••••••••••" required />
+            </div>
+            <button type="submit" class="btn w-100 pink-btn">Giriş Yap</button>
+            <div class="text-center mt-3">
+                <span>Yeni misiniz? </span>
+                <a href="/Account/KayitOl" class="pink-link">Hesap oluştur</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
+
+<style>
+ 
+
+  
+    .pink-link {
+        color: #4FC3F7;
+        font-weight: 500;
+        text-decoration: none;
+        transition: color 0.3s ease;
+    }
+
+        .pink-link:hover {
+            color: #4FC3F7; /* hover hafif koyulaşma */
+        }
+   
+    .glow-card {
+        width: 360px;
+        border-radius: 10px;
+        background-color: #F5F5F9;
+        box-shadow: 0 0 20px #4FC3F7;
+        transition: box-shadow 0.3s ease-in-out;
+    }
+
+        .glow-card:hover {
+            box-shadow: 0 0 25px 5px #4FC3F7; /* hover parlama */
+        }
+
+   
+    .pink-btn {
+        background-color: #4FC3F7;
+        color: #fff;
+        border: none;
+        transition: background-color 0.3s ease;
+    }
+
+        .pink-btn:hover {
+            background-color: #4FC3F7; /* hover hafif koyulaşma */
+        }
+</style>

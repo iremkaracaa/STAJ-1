@@ -1,0 +1,198 @@
+﻿@model STAJ1.Models.Basvurular
+@{
+    ViewData["Title"] = "Başvuru Formu";
+}
+
+<form asp-action="Index" method="post" novalidate>
+
+    <div class="content-wrapper">
+        <div class="container-xxl flex-grow-1 container-p-y">
+            <div class="row justify-content-center">
+                <div class="col-lg-8 mb-4 order-0">
+                    <div class="card">
+                        <div class="d-flex align-items-end row">
+                            <div class="col-sm-12 text-left text-sm-left">
+                                <h3 class="text-center mt-4">Başvuru Formu</h3>
+                                <div class="card-body">
+
+                                    @* Mesaj alanı *@
+                                    @if (ViewBag.Message != null)
+                                    {
+                                        <div class="alert alert-@ViewBag.MessageType mt-3 text-center">
+                                            @ViewBag.Message
+                                        </div>
+                                    }
+
+                                    <div class="mb-3">
+                                        <label class="form-label">Proje Adı</label>
+                                        <input type="text" class="form-control" name="ProjeAdi" value="@Model?.ProjeAdi" />
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="form-label">Başvuran Birim</label>
+                                        <select class="form-select" name="BasvuranBirim">
+                                            <option value="">Seçiniz</option>
+                                            @foreach (var item in ViewBag.BirimList)
+                                            {
+                                                if (Model?.BasvuranBirim == item.Value)
+                                                {
+                                                    <option value="@item.Value" selected>@item.Text</option>
+                                                }
+                                                else
+                                                {
+                                                    <option value="@item.Value">@item.Text</option>
+                                                }
+                                            }
+                                        </select>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="form-label">Başvuru Yapılan Proje</label>
+                                        <select class="form-select" name="BasvuruYapilanProje" >
+                                            <option value="">Seçiniz</option>
+                                            @foreach (var item in ViewBag.ProjeList)
+                                            {
+                                                if (Model?.BasvuruYapilanProje == item.Value)
+                                                {
+                                                    <option value="@item.Value" selected>@item.Text</option>
+                                                }
+                                                else
+                                                {
+                                                    <option value="@item.Value">@item.Text</option>
+                                                }
+                                            }
+                                        </select>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="form-label">Başvuru Türü</label>
+                                        <select class="form-select" name="BasvuruYapilanTur">
+                                            <option value="">Seçiniz</option>
+                                            @foreach (var item in ViewBag.TurList)
+                                            {
+                                                if (Model?.BasvuruYapilanTur == item.Value)
+                                                {
+                                                    <option value="@item.Value" selected>@item.Text</option>
+                                                }
+                                                else
+                                                {
+                                                    <option value="@item.Value">@item.Text</option>
+                                                }
+                                            }
+                                        </select>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="form-label">Katılımcı Türü</label>
+                                        <select class="form-select" name="KatilimciTuru" required>
+                                            <option value="">Seçiniz</option>
+                                            @foreach (var item in ViewBag.KatilimciTurList)
+                                            {
+                                                if (Model?.KatilimciTuru == item.Value)
+                                                {
+                                                    <option value="@item.Value" selected>@item.Text</option>
+                                                }
+                                                else
+                                                {
+                                                    <option value="@item.Value">@item.Text</option>
+                                                }
+                                            }
+                                        </select>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="form-label">Başvuru Dönemi</label>
+                                        <select class="form-select" name="BasvuruDonemi">
+                                            <option value="">Seçiniz</option>
+                                            @foreach (var item in ViewBag.DonemList)
+                                            {
+                                                if (Model?.BasvuruDonemi == item.Value)
+                                                {
+                                                    <option value="@item.Value" selected>@item.Text</option>
+                                                }
+                                                else
+                                                {
+                                                    <option value="@item.Value">@item.Text</option>
+                                                }
+                                            }
+                                        </select>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="form-label">Başvuru Tarihi</label>
+                                        <input type="date" class="form-control" name="BasvuruTarihi" value="@(Model?.BasvuruTarihi?.ToString("yyyy-MM-dd"))" />
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="form-label">Başvuru Durumu</label>
+                                        <select class="form-select" name="BasvuruDurumu" >
+                                            <option value="">Seçiniz</option>
+                                            @foreach (var item in ViewBag.DurumList)
+                                            {
+                                                if (Model?.BasvuruDurumu == item.Value)
+                                                {
+                                                    <option value="@item.Value" selected>@item.Text</option>
+                                                }
+                                                else
+                                                {
+                                                    <option value="@item.Value">@item.Text</option>
+                                                }
+                                            }
+                                        </select>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Durum Tarihi</label>
+                                        <input type="date" class="form-control" name="DurumTarihi"
+                                               value="@(Model?.DurumTarihi?.ToString("yyyy-MM-dd"))" />
+                                    </div>
+
+
+                                    <div class="mb-3">
+                                        <label class="form-label">Hibe (₺)</label>
+                                        <input type="number" class="form-control" name="HibeTutari" step="0.01" value="@Model?.HibeTutari" />
+                                    </div>
+
+                                    <div class="text-center mt-3">
+                                        <button type="submit" class="btn btn-primary">Kaydet</button>
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+
+
+
+<style>
+    .card {
+        background: #fff;
+        border-radius: 12px;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        padding: 20px;
+    }
+
+    label {
+        font-weight: 600;
+    }
+
+    .btn-primary {
+        background-color: #4c6ef5;
+        border: none;
+        border-radius: 6px;
+        padding: 8px 20px;
+    }
+
+        .btn-primary:hover {
+            background-color: #3b5bdb;
+        }
+
+    .alert-info {
+        background-color: #d1ecf1;
+        color: #0c5460;
+    }
+</style>

@@ -1,0 +1,205 @@
+﻿@model STAJ1.Models.RoleViewModel
+
+<div class="container mt-4">
+
+    <!-- Kullanıcı Rolleri Tablosu -->
+    <div class="card p-4 mb-4 shadow-sm">
+        <h3 class="text-center mb-4">Kullanıcı Rolleri</h3>
+        <table class="table table-bordered">
+            <thead class="table-light">
+                <tr>
+                    <th>Kullanıcı</th>
+                    <th>Rol</th>
+                    <th>Rol Değiştir</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var u in Model.Users)
+                {
+                    <tr>
+                        <td>@u.KullaniciAdi</td>
+                        <td>@u.Rol?.RolAdi</td>
+                        <td>
+                            <button class="btn btn-primary btn-sm"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#rolDegistirModal"
+                                    data-userid="@u.Id"
+                                    data-userrol="@u.RolId">
+                                Rol Değiştir
+                            </button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <div class="card p-4 mb-4 shadow-sm">
+        <h4 class="text-center mb-4">Mevcut Roller</h4>
+
+        <table class="table table-striped">
+            <!-- <table> başlıyor -->
+            <thead class="table-light">
+                <tr>
+                    <th>Rol</th>
+                    <th>Kullanıcı Sayısı</th>
+                    <th>Yetkili Sayfa Sayısı</th> <!-- Yeni sütun -->
+                    <th>İşlem</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var rol in Model.Roles)
+                {
+                    var count = Model.RoleCounts.TryGetValue(rol.Id, out var c) ? c : 0;
+                    var yetkiliSayfaSayisi = string.IsNullOrEmpty(rol.Yetkiler) ? 0 : rol.Yetkiler.Split(',').Length;
+
+                    <tr>
+                        <td>@rol.RolAdi</td>
+                        <td>@count</td>
+                        <td>@yetkiliSayfaSayisi</td>
+                        <td>
+                            <button class="btn btn-secondary btn-sm"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#rolDuzenleModal"
+                                    data-rolid="@rol.Id"
+                                    data-roladi="@rol.RolAdi"
+                                    data-rolyetkiler="@rol.Yetkiler">
+                                Düzenle
+                            </button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table> <!-- <table> bitiyor -->
+    </div>
+
+
+    <!-- Yeni Rol Ekle -->
+    <div class="card p-4 mb-4 shadow-sm">
+        <h4 class="text-center mb-4">Yeni Rol Ekle</h4>
+        <form method="post" action="/Roles/YeniRol">
+            <div class="mb-3">
+                <label class="form-label">Rol adı</label>
+                <input type="text" name="rolAdi" class="form-control" />
+            </div>
+
+            <div class="mb-3">
+                <label>Yetkili Olduğu Sayfalar</label>
+
+                @foreach (var yetki in ViewBag.TumYetkiler as List<string>)
+                {
+                    <div class="form-check">
+                        <input class="form-check-input"
+                               type="checkbox"
+                               name="yetkiler"
+                               value="@yetki" />
+                        <label class="form-check-label">@yetki</label>
+                    </div>
+                }
+            </div>
+
+            <button class="btn btn-primary w-100">Kaydet</button>
+
+
+        </form>
+    </div>
+    
+</div>
+
+<!-- Kullanıcı Rol Değiştir Modal -->
+<div class="modal fade" id="rolDegistirModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="post" action="/Roles/RolDegistir">
+                <div class="modal-header">
+                    <h5 class="modal-title">Kullanıcı Rolünü Değiştir</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" name="id" id="modalUserId" />
+                    <div class="mb-3">
+                        <label>Rol Seçin</label>
+                        <select name="rolId" id="modalRolSelect" class="form-select">
+                            @foreach (var r in Model.Roles)
+                            {
+                                <option value="@r.Id">@r.RolAdi</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button>
+                    <button type="submit" class="btn btn-primary">Kaydet</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Rol Düzenle Modal -->
+<div class="modal fade" id="rolDuzenleModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="post" action="/Roles/RolDuzenle">
+                <div class="modal-header">
+                    <h5 class="modal-title">Rol Düzenle</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" name="id" id="modalRolId" />
+
+                    <div class="mb-3">
+                        <label>Rol Adı</label>
+                        <input type="text" name="rolAdi" id="modalRolAdi" class="form-control" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label>Yetkili Olduğu Sayfalar</label>
+
+                        @foreach (var yetki in ViewBag.TumYetkiler as List<string>)
+                        {
+                            <div class="form-check">
+                                <input class="form-check-input modal-yetki"
+                                       type="checkbox"
+                                       name="yetkiler"
+                                       value="@yetki" />
+                                <label class="form-check-label">@yetki</label>
+                            </div>
+                        }
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button>
+                    <button type="submit" class="btn btn-primary">Kaydet</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+
+<script>
+    // Kullanıcı Rol Modal
+    var rolModal = document.getElementById('rolDegistirModal');
+    rolModal.addEventListener('show.bs.modal', function (event) {
+        var button = event.relatedTarget;
+        document.getElementById('modalUserId').value = button.getAttribute('data-userid');
+        document.getElementById('modalRolSelect').value = button.getAttribute('data-userrol');
+    });
+
+    // Rol Düzenle Modal Checkbox Set
+    var rolDuzenleModal = document.getElementById('rolDuzenleModal');
+    rolDuzenleModal.addEventListener('show.bs.modal', function (event) {
+
+        var button = event.relatedTarget;
+
+        document.getElementById('modalRolId').value = button.getAttribute('data-rolid');
+        document.getElementById('modalRolAdi').value = button.getAttribute('data-roladi');
+
+        var yetkiString = button.getAttribute('data-rolyetkiler') || "";
+        var arr = yetkiString.split(',');
+
+        document.querySelectorAll(".modal-yetki").forEach(cb => {
+            cb.checked = arr.includes(cb.value);
+        });
+    });
+</script>

@@ -1,0 +1,154 @@
+﻿@{
+    // Menü gizleme kontrolü
+    var hideMenu = ViewData["HideMenu"] as bool? ?? false;
+
+    // Session’dan kullanıcı bilgileri
+    var kullaniciId = Context.Session.GetString("KullaniciId");
+    var kullaniciYetkileri = Context.Session.GetString("Yetkiler"); // DOĞRU SESSION KEY
+
+    var yetkilerList = !string.IsNullOrEmpty(kullaniciYetkileri)
+                       ? kullaniciYetkileri.Split(',', System.StringSplitOptions.RemoveEmptyEntries)
+                                           .Select(y => y.Trim())
+                                           .ToList()
+                       : new List<string>();
+}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - StajProject</title>
+
+    <link rel="icon" type="image/x-icon" href="~/assets/img/favicon/gsb.logo.png" />
+    <link rel="stylesheet" href="~/assets/vendor/css/core.css" />
+    <link rel="stylesheet" href="~/assets/vendor/css/theme-default.css" />
+    <link rel="stylesheet" href="~/assets/css/demo.css" />
+    <script src="~/assets/vendor/js/helpers.js"></script>
+    <script src="~/assets/js/config.js"></script>
+</head>
+<body>
+    <div class="layout-wrapper layout-content-navbar">
+        <div class="layout-container">
+
+            @if (!hideMenu)
+            {
+                <aside id="layout-menu" class="layout-menu menu-vertical menu bg-menu-theme">
+                    <div class="app-brand demo">
+                        <a href="~/Home/Index" class="app-brand-link">
+                            <span class="app-brand-logo demo">
+                                <img src="~/assets/img/favicon/gsb.logo.png" alt="Logo" width="55">
+                            </span>
+                            <span class="app-brand-text demo menu-text fw-bolder ms-2" style="text-transform: uppercase;">
+                                GSB
+                            </span>
+
+                        </a>
+
+                        <a href="#" class="layout-menu-toggle menu-link text-large ms-auto d-block d-xl-none">
+                            <i class="bx bx-chevron-left bx-sm align-middle"></i>
+                        </a>
+                    </div>
+
+                    <div class="menu-inner-shadow"></div>
+
+                    <ul class="menu-inner py-1" style="position: relative; min-height: 100vh;">
+                        @{
+                            var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+                            var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+
+                            bool HasYetki(string sayfa) => yetkilerList.Contains(sayfa);
+                        }
+
+                        @* Başvuru Formu *@
+                        @if (HasYetki("BasvuruFormu"))
+                        {
+                            <li class="menu-item @(currentAction == "Index" && currentController == "Home" ? "active" : "")">
+                                <a asp-controller="Home" asp-action="Index" class="menu-link">
+                                    <i class="menu-icon tf-icons bx bx-home-circle"></i>
+                                    <div>Başvuru Formu</div>
+                                </a>
+                            </li>
+                        }
+
+                        @* Başvuru İşlemleri *@
+                        @if (HasYetki("BasvuruIslemleri"))
+                        {
+                            <li class="menu-item @(currentAction == "Basvuru" && currentController == "Home" ? "active" : "")">
+                                <a asp-controller="Home" asp-action="Basvuru" class="menu-link">
+                                    <i class="menu-icon tf-icons bx bx-edit"></i>
+                                    <div>Başvuru İşlemleri</div>
+                                </a>
+                            </li>
+                        }
+
+                        @* Kullanıcı İşlemleri *@
+                        @if (HasYetki("KullaniciIslemleri"))
+                        {
+                            <li class="menu-item @(currentController == "Kullanici" ? "active" : "")">
+                                <a asp-controller="Kullanici" asp-action="Kullanici" class="menu-link">
+                                    <i class="menu-icon tf-icons bx bx-user"></i>
+                                    <div>Kullanıcı İşlemleri</div>
+                                </a>
+                            </li>
+                        }
+
+                        @* Admin Paneli *@
+                        @if (HasYetki("AdminPaneli"))
+                        {
+                            <li class="menu-item @(currentController == "Roles" ? "active" : "")">
+                                <a asp-controller="Roles" asp-action="Index" class="menu-link">
+                                    <i class="menu-icon tf-icons bx bx-shield-alt-2"></i>
+                                    <div>Rol İşlemleri</div>
+                                </a>
+                            </li>
+                        }
+                        @* Admin Paneli *@
+                        @if (HasYetki("Map"))
+                        {
+                            <li class="menu-item @(currentController == "Map" ? "active" : "")">
+                                <a asp-controller="Map" asp-action="Index" class="menu-link">
+                                    <i class="menu-icon tf-icons bx bx-shield-alt-2"></i>
+                                    <div>Harita İşlemleri</div>
+
+
+
+                                </a>
+                            </li>
+                        }
+
+                        @* Çıkış *@
+                        <li class="menu-item" style="position: absolute; bottom: 20px; width: 100%;">
+                            <a asp-controller="Giris" asp-action="Cikis" class="menu-link text-danger">
+                                <i class="menu-icon tf-icons bx bx-log-out"></i>
+                                <div>Çıkış Yap</div>
+                            </a>
+                        </li>
+                    </ul>
+                </aside>
+            }
+
+            <div class="layout-page">
+                <div class="content-wrapper">
+                    <div class="container-fluid py-4">
+                        <main class="pb-3">
+                            @RenderBody()
+                        </main>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script src="~/assets/vendor/libs/jquery/jquery.js"></script>
+    <script src="~/assets/vendor/libs/popper/popper.js"></script>
+    <script src="~/assets/vendor/js/bootstrap.js"></script>
+    <script src="~/assets/vendor/libs/perfect-scrollbar/perfect-scrollbar.js"></script>
+    <script src="~/assets/vendor/js/menu.js"></script>
+    <script src="~/assets/vendor/libs/apex-charts/apexcharts.js"></script>
+    <script src="~/assets/js/main.js"></script>
+    <script src="~/assets/js/dashboards-analytics.js"></script>
+
+    @RenderSection("Scripts", required: false)
+</body>
+</html>
